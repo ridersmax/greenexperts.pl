@@ -69,11 +69,11 @@
   text-decoration:none;
 }
 .language-switcher-menu a:hover{background:#eaf8ee;color:#15634b!important}
-.language-switcher-menu a[aria-current=true]{
+.language-switcher-menu a[aria-current=page]{
   background:#eaf8ee;
   color:#15634b!important;
 }
-.language-switcher-menu a[aria-current=true]::after{
+.language-switcher-menu a[aria-current=page]::after{
   content:"✓";
   color:#15634b;
   font-weight:900;
@@ -94,3 +94,9 @@
   .language-switcher-button{width:100%;justify-content:center}
   .language-switcher-menu{right:0;left:0;min-width:0}
 }
+.skip-link{position:fixed;top:8px;left:8px;z-index:200;padding:12px 20px;border-radius:12px;background:#b8f24a;color:#102c26;font-weight:800;transform:translateY(-160%)}
+.skip-link:focus{transform:translateY(0)}
+:is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid #19845e;outline-offset:4px}
+.footer :is(a,button):focus-visible,.hero :is(a,button):focus-visible{outline-color:#b8f24a}
+main :is(section[id],h2[id],h3[id]){scroll-margin-top:100px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

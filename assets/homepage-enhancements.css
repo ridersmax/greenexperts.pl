@@ -1,0 +1,11 @@
+/* Shared interaction fixes for all three homepage languages. */
+[hidden]{display:none!important}
+.calc-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.option input:focus-visible+span,.service-pick input:focus-visible+span{outline:3px solid #14664c;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #298568;outline-offset:3px}
+.range-head{flex-wrap:wrap}
+.range-head output{max-width:100%;overflow-wrap:anywhere}
+.calc-result small{overflow-wrap:anywhere}
+.sticky-cta .btn{background:linear-gradient(135deg,#15634b,#0c3b30);color:#fff;text-shadow:none}
+@media(max-width:620px){.calc-options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
