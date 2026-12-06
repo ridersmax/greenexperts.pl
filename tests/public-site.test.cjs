@@ -55,6 +55,19 @@ test('sitemap lists every public HTML page exactly once',()=>{
   assert.equal(new Set(locations).size,locations.length);
   assert.deepEqual(locations.sort(),files.map(canonical).sort());
 });
+test('quote buttons in the top navigation use the archived glass design, not the green variant',()=>{
+  let navigationCount=0;
+  for(const file of files){
+    const menu=read(file).match(/<div class="menu">([\s\S]*?)<\/div>/)?.[1];
+    if(!menu)continue;
+    const quote=(menu.match(/<a\b[^>]*>/g)||[]).map(attrs).find(x=>/^(?:index\.html)?#(?:wycena|angebot)$/.test(x.href));
+    assert.ok(quote,`${file}: quote link missing`);
+    assert.ok(quote.class.split(/\s+/).includes('btn-glass'),`${file}: glass style missing`);
+    assert.ok(!quote.class.split(/\s+/).includes('btn-dark'),`${file}: green style must not override glass`);
+    navigationCount++;
+  }
+  assert.equal(navigationCount,33);
+});
 test('new guides are discoverable in every language and preserve publication dates',()=>{
   for(const lang of ['','en/','de/']){
     for(const slug of ['blog-pompa-ciepla-zima-2026.html','blog-magazyn-energii-backup-2026.html']){
