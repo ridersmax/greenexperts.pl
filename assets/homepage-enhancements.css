@@ -6,6 +6,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .range-head{flex-wrap:wrap}
 .range-head output{max-width:100%;overflow-wrap:anywhere}
 .calc-result small{overflow-wrap:anywhere}
-.sticky-cta .btn{background:linear-gradient(135deg,#15634b,#0c3b30);color:#fff;text-shadow:none}
 @media(max-width:620px){.calc-options{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
