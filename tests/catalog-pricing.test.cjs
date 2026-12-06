@@ -136,6 +136,35 @@ test("prices PV and battery combinations as exact catalogue sums", () => {
   }
 });
 
+test("standalone batteries never require or charge for a heat pump or PV", () => {
+  for (const [batteryKwh, total] of [[5,17500],[10,23100],[15,28900],[20,37600]]) {
+    const result = pricing.estimateCatalogBudgetForUsage({ type: "battery", areaM2: 10000, selectedPvKwp: 10000, annualUsageKwh: 30000, batteryKwh });
+    assert.equal(result.available, true);
+    assert.equal(result.low, total);
+    assert.equal(result.high, total);
+    assert.equal(result.pv, null);
+    assert.equal(result.heatPump, null);
+    assert.equal(result.effectivePvKwp, 0);
+    assert.equal(result.heatPumpElectricityKwh, 0);
+    assert.equal(result.recommendationOutsideCatalog, false);
+  }
+  assert.equal(pricing.estimateCatalogBudget({type: "battery", batteryKwh: 0}).available, false);
+  assert.equal(pricing.estimateCatalogBudget({type: "battery", batteryKwh: 21}).available, false);
+});
+
+test("an unsupported scope cannot silently become a full system", () => {
+  const result = pricing.estimateCatalogBudget({type: "unknown", areaM2: 140, pvKwp: 5, batteryKwh: 10});
+  assert.equal(result.available, false);
+  assert.equal(result.low, null);
+});
+
+test("form errors are readable for structured CRM validation responses", () => {
+  const helpers = require("../assets/homepage-enhancements.js");
+  assert.equal(helpers.responseError([{msg: "Invalid phone"}, {msg: "Invalid postcode"}], "Failed"), "Invalid phone; Invalid postcode");
+  assert.equal(helpers.responseError({unexpected: true}, "Failed"), "Failed");
+  assert.equal(helpers.responseError("Please retry", "Failed"), "Please retry");
+});
+
 test("adds exact PV and battery catalogue prices to the installed heat-pump catalogue price", () => {
   const result = pricing.estimateCatalogBudget({ type: "combo", areaM2: 140, pvKwp: 6, batteryKwh: 10 });
   assert.deepEqual([result.low, result.high], [107000, 107000]);
@@ -203,7 +232,12 @@ test("all localized homepages load the catalogue model and contain valid inline 
   const root = path.resolve(__dirname, "..");
   for (const relative of ["index.html", "en/index.html", "de/index.html"]) {
     const html = fs.readFileSync(path.join(root, relative), "utf8");
-    assert.match(html, /assets\/catalog-pricing\.js\?v=20260809-2/);
+    assert.match(html, /assets\/catalog-pricing\.js\?v=20261206/);
+    assert.match(html, /assets\/homepage-enhancements\.js\?v=20261206/);
+    assert.match(html.split('</head>')[0], /assets\/homepage-enhancements\.css\?v=20261206/, "interaction styles load in the document head");
+    assert.match(html, /name="calc" value="battery"/);
+    assert.match(html, /homepage\.validate\(form,showStep\)/);
+    assert.match(html, /homepage\.init\([^\n]+\);\s+const attributionKeys=/, "shared form setup runs once at page initialization, outside navigation callbacks");
     assert.match(html, /id="estimateBasis"/);
     assert.match(html, /estimateCatalogBudgetForUsage/);
     assert.match(html, /api\/public\/catalog-prices/);
@@ -214,7 +248,7 @@ test("all localized homepages load the catalogue model and contain valid inline 
     assert.match(html, /2026/);
     assert.match(html, /effectivePv/);
     assert.match(html, /storageRange\.value='0'/);
-    assert.match(html, /type==='combo'&&\+storageRange\.value===0/);
+    assert.match(html, /type==='combo'\|\|type==='battery'/);
     assert.match(html, /<select id="pvRange"/);
     assert.match(html, /<select id="storageRange"/);
     assert.doesNotMatch(html, /<input id="(?:pvRange|storageRange)" type="range"/);

@@ -226,6 +226,15 @@
   }
 
   function estimateCatalogBudget({ type, areaM2, pvKwp, batteryKwh }) {
+    if (!["heat", "pv", "battery", "combo"].includes(type)) {
+      return Object.freeze({ available: false, type, low: null, high: null, heatPump: null, pv: null, battery: null, catalogTotal: null });
+    }
+    if (type === "battery") {
+      const battery = selectBatteryPackage(batteryKwh);
+      const available = battery.available && battery.package !== null;
+      const total = available ? battery.price : null;
+      return Object.freeze({ available, type, low: total, high: total, heatPump: null, pv: null, battery, catalogTotal: total });
+    }
     const heat = heatPumpBudget(areaM2);
     if (type === "heat") {
       return Object.freeze({ available: heat.available, type, low: heat.low, high: heat.high, heatPump: heat, pv: null, battery: null, catalogTotal: 0 });
@@ -263,8 +272,8 @@
     const heatPumpElectricityKwh = type === "combo" ? estimateHeatPumpElectricityKwh(areaM2) : 0;
     const designUsageKwh = Math.max(0, finiteNumber(annualUsageKwh)) + heatPumpElectricityKwh;
     const recommendation = recommendPvForUsage(designUsageKwh);
-    const recommendationOutsideCatalog = type !== "heat" && !recommendation.available;
-    const effectivePvKwp = selectedPv;
+    const recommendationOutsideCatalog = ["pv", "combo"].includes(type) && !recommendation.available;
+    const effectivePvKwp = ["pv", "combo"].includes(type) ? selectedPv : 0;
     const result = estimateCatalogBudget({ type, areaM2, pvKwp: effectivePvKwp, batteryKwh });
 
     return Object.freeze({
