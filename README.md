@@ -4,6 +4,12 @@ Statyczna strona przygotowana dla GitHub Pages i domeny `greenexperts.pl`.
 Oferta publiczna jest kierowana do właścicieli domów, wspólnot i małych firm
 z Zielonej Góry oraz całego województwa lubuskiego.
 
+CRM pracowników jest utrzymywany osobno, w prywatnym repozytorium
+`greenexperts-crm`. Nie publikuj tutaj panelu `app/index.html`, kodu backendu,
+baz SQLite, plików WAL/SHM ani plików pracowników. `.gitignore` wyklucza te
+pliki z kolejnych publikacji. Strona publiczna korzysta wyłącznie z endpointów
+do przyjmowania zgłoszeń i pobierania publicznych cen; nie udostępnia panelu CRM.
+
 Formularz wyceny wysyła zgłoszenia do GreenExperts CRM przez publiczny endpoint
 `POST /api/public/leads`. Główny adres to `https://crm.greenexperts.pl`, a adres
 Render nie jest automatycznie odpytywany po błędzie wysyłania. Żądania POST nie są

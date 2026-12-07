@@ -1,0 +1,9 @@
+# This repository publishes only the public website through GitHub Pages.
+app/
+__pycache__/
+*.py
+*.py[cod]
+*.db
+*.db-*
+uploads/
+.venv/
